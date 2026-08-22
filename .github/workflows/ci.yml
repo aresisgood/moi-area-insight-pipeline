@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  static-checks-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          version: "0.12.5"
+
+      - name: Sync dependencies (frozen lockfile)
+        run: uv sync --frozen --extra dev
+
+      - name: Lint (ruff)
+        run: uv run ruff check .
+
+      - name: Unit tests
+        run: uv run pytest -q
+
+  sensitive-file-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fail if restricted official data is tracked in git
+        run: |
+          set -euo pipefail
+
+          # Any CSV or PDF outside the independently-generated test fixtures
+          # is presumed to be (or derived from) the restricted official source,
+          # per docs/adr/0003 and data/README.md.
+          restricted=$(git ls-files \
+            | grep -E '\.(csv|pdf|parquet|duckdb)$' \
+            | grep -v '^tests/fixtures/' \
+            || true)
+
+          if [ -n "$restricted" ]; then
+            echo "::error::Restricted data files must not be committed:"
+            echo "$restricted"
+            exit 1
+          fi
+
+          # Belt-and-braces: fail on any tracked file over 5MB, since the
+          # official dataset (hundreds of MB) is far larger than any
+          # legitimate committed artifact in this repository.
+          large_files=$(git ls-files -z \
+            | xargs -0 -I{} sh -c '[ -f "{}" ] && stat -c "%s %n" "{}"' \
+            | awk '$1 > 5*1024*1024 {print}' \
+            || true)
+
+          if [ -n "$large_files" ]; then
+            echo "::error::Unexpectedly large tracked files (possible restricted data):"
+            echo "$large_files"
+            exit 1
+          fi
+
+          echo "No restricted data files found in git history's working tree."

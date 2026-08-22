@@ -1,0 +1,20 @@
+# 本機執行設定範例。複製為 config/config.yaml 後依實際環境調整；
+# config/config.yaml 本身不進版控（見 .gitignore），避免洩漏本機路徑或私有設定。
+
+# 官方原始 CSV 存放目錄。依 data/README.md 說明，使用者需自行下載並放入此目錄，
+# 此目錄下的檔案永遠不進版控。
+raw_data_dir: data/raw
+
+# 官方原始檔名前綴，對應 src/moi_pipeline/source_schema.py 的 SOURCE_FILENAME_PREFIX。
+source_filename_prefix: MOI_PEOPLE_HOUSE_DTL_SIMULATION
+
+# 本次匯入標示的資料版本（例如 2023H1）。相同資料版本但不同雜湊視為候選新版本。
+data_version: "CHANGE_ME"
+
+# Bronze / Silver / Gold 本機輸出目錄，皆已列入 .gitignore。
+bronze_dir: data/bronze
+silver_dir: data/silver
+gold_dir: data/gold
+
+# DuckDB 資料庫檔案位置。
+duckdb_path: data/warehouse.duckdb

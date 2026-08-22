@@ -2,7 +2,7 @@
 
 以內政部「人＋建物＋地理資訊模擬資料」為來源，建立可重跑、可驗證、可追溯的商業據點營運與區域洞察批次資料產品。
 
-> 專案狀態：規格完成，尚未開始實作。實作範圍與驗收條件以 [完整 Spec](docs/spec.md) 為準。
+> 專案狀態：專案骨架與資料治理（issue #2）已完成，管線尚無業務邏輯。實作範圍與驗收條件以 [完整 Spec](docs/spec.md) 為準。
 
 ## 專案定位
 
@@ -15,6 +15,32 @@
 - DuckDB、Parquet、dbt 與 Prefect 批次管線。
 - pytest、dbt tests、Docker 與 GitHub Actions 驗證。
 - 唯讀 Streamlit 展示層。
+
+## 快速開始
+
+本專案使用 [uv](https://docs.astral.sh/uv/) 管理鎖定的相依套件（`pyproject.toml` + `uv.lock`）。
+
+```bash
+uv sync --extra dev      # 於乾淨環境依鎖定檔重現安裝
+uv run ruff check .      # 靜態檢查
+uv run pytest -q         # 單元測試
+```
+
+或以 Docker 取得一致環境（不需本機安裝 Python）：
+
+```bash
+docker compose run --rm pipeline
+```
+
+尚未下載官方資料也能開發與測試：獨立的 fixture 產生器只沿用官方來源 schema 與
+刻意設計過的邊界案例，不讀取任何官方資料。
+
+```bash
+uv run python -m moi_pipeline.fixtures --out tests/fixtures/sample.csv --households 20
+```
+
+實際設定請複製 `config/config.example.yaml` 為 `config/config.yaml`（已列入
+`.gitignore`，不會進版控）再依本機路徑調整。
 
 ## 資料取得與使用限制
 

@@ -6,6 +6,11 @@
 *.duckdb
 *.duckdb.*
 *.parquet
+# Defense in depth: block any CSV/PDF placed directly under data/ by mistake
+# (the documented location is the ignored data/raw/ above; test fixtures are
+# independently generated and live under tests/fixtures/, not here).
+/data/*.csv
+/data/*.pdf
 
 # Local pipeline state and generated evidence
 /artifacts/
@@ -17,6 +22,7 @@ prefect.db
 .env
 .env.*
 !.env.example
+/config/config.yaml
 .venv/
 venv/
 
