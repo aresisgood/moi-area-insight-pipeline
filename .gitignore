@@ -1,0 +1,41 @@
+# Official source data and reversible derivatives
+/data/raw/
+/data/bronze/
+/data/silver/
+/data/gold/
+*.duckdb
+*.duckdb.*
+*.parquet
+
+# Local pipeline state and generated evidence
+/artifacts/
+/reports/generated/
+prefect.db
+.prefect/
+
+# Secrets and local environments
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+
+# Python caches and test output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# dbt output
+target/
+dbt_packages/
+logs/
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
