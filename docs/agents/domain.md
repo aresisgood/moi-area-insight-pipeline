@@ -1,11 +1,37 @@
 # Domain Docs
 
-This repository uses a single domain context.
+How the engineering skills should consume this repo's domain documentation when exploring the codebase.
 
-Before exploring or changing the project:
+Layout: **single-context** (root `CONTEXT.md` + `docs/adr/`).
 
-- Read the root `CONTEXT.md` and use its canonical vocabulary.
-- Read ADRs under `docs/adr/` that affect the area being changed.
-- Surface any proposed change that contradicts an existing ADR instead of silently overriding it.
+## Before exploring, read these
 
-`CONTEXT.md` contains domain language only. Implementation decisions belong in ADRs or the product Spec.
+- **`CONTEXT.md`** at the repo root.
+- **`docs/adr/`** — read ADRs that touch the area you're about to work in.
+
+If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily when terms or decisions actually get resolved.
+
+## File structure
+
+Single-context repo:
+
+```
+/
+├── CONTEXT.md
+├── docs/adr/
+│   ├── 0001-local-first-duckdb-parquet.md
+│   └── 0002-versioned-snapshot-not-streaming.md
+└── src/
+```
+
+## Use the glossary's vocabulary
+
+When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in `CONTEXT.md`. Don't drift to synonyms the glossary explicitly avoids.
+
+If the concept you need isn't in the glossary yet, that's a signal — either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
+
+## Flag ADR conflicts
+
+If your output contradicts an existing ADR, surface it explicitly rather than silently overriding:
+
+> _Contradicts ADR-0001 (local-first DuckDB/Parquet) — but worth reopening because…_
