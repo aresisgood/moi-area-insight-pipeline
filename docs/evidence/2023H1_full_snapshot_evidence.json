@@ -1,0 +1,612 @@
+{
+  "data_limitations": [
+    "資料來源與加工標示：本產品源自內政部社會經濟資料服務平台「112 年人＋建物＋地理資訊模擬資料」，經批次管線加工彙整為區域洞察資料產品。",
+    "模擬資料限制：僅供展示資料工程方法與區域背景比較，不代表真實臺灣人口、即時市場資料、實際消費或銷售預測；服務需求代理指標為替代量測，營運風險暴露不表示災害發生機率或預期損失。",
+    "粒度與模型界線：區域單元以鄉鎮市區代碼為主（縣市供總覽），不等同門市商圈或實際服務半徑；屋齡、面積、用途、建材與環境標記為附著於模擬家戶之戶籍所在建物屬性，來源無建物唯一識別碼，不得推論為唯一建物數。",
+    "治理與缺值原則：商業資料市集排除敏感身分屬性（原住民身分、身心障礙、低收入身分）；排序僅針對單一透明指標，不提供綜合分數；NULL、未知代碼與 QUARANTINE 隔離值退出對應有效母數，絕不自動猜測改值。"
+  ],
+  "data_version": "2023H1",
+  "environment": {
+    "cpu_logical_cores": 12,
+    "cpu_model": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "dbt_core_version": "1.10.23",
+    "dbt_duckdb_version": "1.11.0",
+    "duckdb_version": "1.5.5",
+    "machine": "AMD64",
+    "os_name": "Windows",
+    "os_release": "11",
+    "pipeline_version": "0.1.0",
+    "prefect_version": "2.20.25",
+    "pyarrow_version": "17.0.0",
+    "python_version": "3.12.14",
+    "ram_gb": 31.66,
+    "streamlit_version": "1.62.0"
+  },
+  "generated_at": "2026-12-29T11:10:06.484926+00:00",
+  "idempotent_run": {
+    "bronze_outcome": "duplicate_skipped",
+    "data_version": "2023H1",
+    "duration_seconds": 1.25,
+    "error_message": null,
+    "finished_at": "2026-12-29T11:10:05.316064+00:00",
+    "gold_outcome": null,
+    "outcome": "idempotent_reused",
+    "prefect_flow_run_id": "b724340c-da41-4c0d-9176-6bb74cd2fc86",
+    "published_release_id": "rel_2023H1_6c10405a449c_31e6b1f4",
+    "reference_date": "2023-06-30",
+    "release_id": "rel_2023H1_6c10405a449c_31e6b1f4",
+    "run_id": "11ddfd2146154358b07455359b39af43",
+    "silver_outcome": "already_built",
+    "snapshot_id": "2023H1_6c10405a449c",
+    "source_filename": "moi_people_house_dtl_simulation.csv",
+    "source_sha256": "6c10405a449c10b12c536a114d78d42063014529c231156b05d0a25445d027a7",
+    "started_at": "2026-12-29T11:10:04.059329+00:00",
+    "status": "succeeded",
+    "steps": [
+      {
+        "attempts": 1,
+        "duration_seconds": 1.062,
+        "error_message": null,
+        "name": "bronze_ingest",
+        "prefect_task_run_id": "d15d53b2-b178-44dc-8648-3859f77d6ad5",
+        "status": "completed"
+      },
+      {
+        "attempts": 1,
+        "duration_seconds": 0.125,
+        "error_message": null,
+        "name": "silver_build",
+        "prefect_task_run_id": "6f9637a6-946b-46dc-be96-6138e01df7b6",
+        "status": "completed"
+      }
+    ]
+  },
+  "idempotent_verification": {
+    "gold_content_identical": true,
+    "published_release_id_after": "rel_2023H1_6c10405a449c_31e6b1f4",
+    "published_release_id_before": "rel_2023H1_6c10405a449c_31e6b1f4",
+    "published_release_unchanged": true,
+    "release_count_after": 1,
+    "release_count_before": 1,
+    "release_count_unchanged": true,
+    "run_count_after": 2,
+    "snapshot_count_after": 1,
+    "snapshot_count_before": 1,
+    "snapshot_count_unchanged": true
+  },
+  "lineage": {
+    "all_gold_marts": [
+      "mart_county_household_profile",
+      "mart_data_quality_summary",
+      "mart_township_household_profile",
+      "mart_township_operational_risk_exposure",
+      "mart_township_service_demand_proxy"
+    ],
+    "commercial_marts": [
+      "mart_county_household_profile",
+      "mart_township_household_profile",
+      "mart_township_operational_risk_exposure",
+      "mart_township_service_demand_proxy"
+    ],
+    "dbt_test_count": 170,
+    "edges": [
+      [
+        "mart_township_household_profile",
+        "mart_county_household_profile"
+      ],
+      [
+        "quality.quality_quarantine_records",
+        "stg_quality_quarantine_records"
+      ],
+      [
+        "quality.quality_rule_results",
+        "stg_quality_rule_results"
+      ],
+      [
+        "silver.area_units",
+        "stg_silver_area_units"
+      ],
+      [
+        "silver.simulated_households",
+        "stg_silver_households"
+      ],
+      [
+        "silver.simulated_persons",
+        "stg_silver_persons"
+      ],
+      [
+        "stg_quality_quarantine_records",
+        "mart_data_quality_summary"
+      ],
+      [
+        "stg_quality_quarantine_records",
+        "mart_township_service_demand_proxy"
+      ],
+      [
+        "stg_quality_rule_results",
+        "mart_data_quality_summary"
+      ],
+      [
+        "stg_silver_area_units",
+        "mart_data_quality_summary"
+      ],
+      [
+        "stg_silver_area_units",
+        "mart_township_household_profile"
+      ],
+      [
+        "stg_silver_area_units",
+        "mart_township_operational_risk_exposure"
+      ],
+      [
+        "stg_silver_area_units",
+        "mart_township_service_demand_proxy"
+      ],
+      [
+        "stg_silver_households",
+        "mart_data_quality_summary"
+      ],
+      [
+        "stg_silver_households",
+        "mart_township_household_profile"
+      ],
+      [
+        "stg_silver_households",
+        "mart_township_operational_risk_exposure"
+      ],
+      [
+        "stg_silver_households",
+        "mart_township_service_demand_proxy"
+      ],
+      [
+        "stg_silver_persons",
+        "mart_data_quality_summary"
+      ],
+      [
+        "stg_silver_persons",
+        "mart_township_service_demand_proxy"
+      ]
+    ],
+    "inspected_nodes": [
+      "mart_county_household_profile",
+      "mart_township_household_profile",
+      "mart_township_operational_risk_exposure",
+      "mart_township_service_demand_proxy",
+      "stg_silver_area_units",
+      "stg_silver_households",
+      "stg_quality_quarantine_records",
+      "stg_silver_persons",
+      "silver.area_units",
+      "silver.simulated_households",
+      "quality.quality_quarantine_records",
+      "silver.simulated_persons"
+    ],
+    "is_clean": true
+  },
+  "quality": {
+    "error_rules_failed": 0,
+    "error_rules_total": 7,
+    "quarantine_record_count": 25089,
+    "quarantine_rules_total": 8,
+    "quarantine_rules_triggered": 4,
+    "rules": [
+      {
+        "affected_column": "person_sn",
+        "checked_count": 2337328,
+        "description": "模擬人口主鍵 person_sn 不得為 NULL",
+        "entity": "simulated_persons",
+        "failed_count": 0,
+        "failure_rate": 0.0,
+        "passed": true,
+        "rule_id": "person_sn_not_null",
+        "severity": "ERROR"
+      },
+      {
+        "affected_column": "household_sn",
+        "checked_count": 2337328,
+        "description": "模擬家戶主鍵 household_sn 不得為 NULL",
+        "entity": "simulated_households",
+        "failed_count": 0,
+        "failure_rate": 0.0,
+        "passed": true,
+        "rule_id": "household_sn_not_null",
+        "severity": "ERROR"
+      },
+      {
+        "affected_column": "person_sn",
+        "checked_count": 2337328,
+        "description": "模擬人口主鍵 person_sn 必須唯一，不得重複",
+        "entity": "simulated_persons",
+        "failed_count": 0,
+        "failure_rate": 0.0,
+        "passed": true,
+        "rule_id": "person_sn_unique",
+        "severity": "ERROR"
+      },
+      {
+        "affected_column": "coun_cd,addr_city_cd,addr_village_cd",
+        "checked_count": 1204202,
+        "description": "相同 household_sn 之戶籍地址欄位必須一致",
+        "entity": "simulated_households",
+        "failed_count": 0,
+        "failure_rate": 0.0,
+        "passed": true,
+        "rule_id": "household_address_consistent",
+        "severity": "ERROR"
+      },
+      {
+        "affected_column": "household_type_cd,low_type_cd",
+        "checked_count": 1204202,
+        "description": "相同 household_sn 之模擬家戶共同屬性必須一致",
+        "entity": "simulated_households",
+        "failed_count": 0,
+        "failure_rate": 0.0,
+        "passed": true,
+        "rule_id": "household_profile_consistent",
+        "severity": "ERROR"
+      },
+      {
+        "affected_column": "floor_group_cd,purpose_group_cd,materials_group_cd,b_area,b_age,is_in_active_fault,is_in_lique_faction,is_in_dip_slope",
+        "checked_count": 1204202,
+        "description": "相同 household_sn 之戶籍所在建物屬性必須一致",
+        "entity": "simulated_households",
+        "failed_count": 0,
+        "failure_rate": 0.0,
+        "passed": true,
+        "rule_id": "household_building_consistent",
+        "severity": "ERROR"
+      },
+      {
+        "affected_column": "addr_city_cd",
+        "checked_count": 368,
+        "description": "相同有效鄉鎮市區代碼僅能對應單一縣市代碼",
+        "entity": "area_units",
+        "failed_count": 0,
+        "failure_rate": 0.0,
+        "passed": true,
+        "rule_id": "area_unit_county_consistent",
+        "severity": "ERROR"
+      },
+      {
+        "affected_column": "birthday_date",
+        "checked_count": 2337328,
+        "description": "模擬人口出生日期不得晚於資料基準日（保留原值並隔離受影響欄位）",
+        "entity": "simulated_persons",
+        "failed_count": 5175,
+        "failure_rate": 0.002214,
+        "passed": false,
+        "rule_id": "birthday_after_reference_date",
+        "severity": "QUARANTINE"
+      },
+      {
+        "affected_column": "movein_date",
+        "checked_count": 2337328,
+        "description": "模擬人口遷入日期不得早於出生日期（保留原值並隔離受影響欄位）",
+        "entity": "simulated_persons",
+        "failed_count": 447,
+        "failure_rate": 0.000191,
+        "passed": false,
+        "rule_id": "movein_before_birthday",
+        "severity": "QUARANTINE"
+      },
+      {
+        "affected_column": "first_child_birthday",
+        "checked_count": 1418362,
+        "description": "模擬人口第一個小孩生日不得早於本人生日（保留原值並隔離受影響欄位）",
+        "entity": "simulated_persons",
+        "failed_count": 17807,
+        "failure_rate": 0.012555,
+        "passed": false,
+        "rule_id": "first_child_birthday_before_birthday",
+        "severity": "QUARANTINE"
+      },
+      {
+        "affected_column": "first_own_house_year",
+        "checked_count": 808508,
+        "description": "模擬人口初次持屋年份（排除 0 未持屋）不得早於出生年份（保留原值並隔離受影響欄位）",
+        "entity": "simulated_persons",
+        "failed_count": 1660,
+        "failure_rate": 0.002053,
+        "passed": false,
+        "rule_id": "first_own_house_year_before_birth_year",
+        "severity": "QUARANTINE"
+      },
+      {
+        "affected_column": "move_cnt",
+        "checked_count": 2337328,
+        "description": "模擬人口遷徙次數不得為負值（保留原值並隔離受影響欄位）",
+        "entity": "simulated_persons",
+        "failed_count": 0,
+        "failure_rate": 0.0,
+        "passed": true,
+        "rule_id": "negative_move_cnt",
+        "severity": "QUARANTINE"
+      },
+      {
+        "affected_column": "child_cnt",
+        "checked_count": 2302249,
+        "description": "模擬人口子女數不得為負值（保留原值並隔離受影響欄位）",
+        "entity": "simulated_persons",
+        "failed_count": 0,
+        "failure_rate": 0.0,
+        "passed": true,
+        "rule_id": "negative_child_cnt",
+        "severity": "QUARANTINE"
+      },
+      {
+        "affected_column": "b_age",
+        "checked_count": 1041608,
+        "description": "戶籍所在建物屋齡不得為負值（保留原值並隔離受影響欄位）",
+        "entity": "simulated_households",
+        "failed_count": 0,
+        "failure_rate": 0.0,
+        "passed": true,
+        "rule_id": "negative_b_age",
+        "severity": "QUARANTINE"
+      },
+      {
+        "affected_column": "b_area",
+        "checked_count": 1084842,
+        "description": "戶籍所在建物面積不得為負值（保留原值並隔離受影響欄位）",
+        "entity": "simulated_households",
+        "failed_count": 0,
+        "failure_rate": 0.0,
+        "passed": true,
+        "rule_id": "negative_b_area",
+        "severity": "QUARANTINE"
+      },
+      {
+        "affected_column": "disability_lv",
+        "checked_count": 29,
+        "description": "已知官方文件與實檔欄名差異（不阻擋流程）：文件 new_disability_category 對實檔 disability_lv（docs/adr/0006-canonical-column-name-disability-lv.md）",
+        "entity": "source_schema",
+        "failed_count": 1,
+        "failure_rate": 0.034483,
+        "passed": false,
+        "rule_id": "known_source_doc_discrepancy",
+        "severity": "WARNING"
+      },
+      {
+        "affected_column": "coun_cd,addr_city_cd",
+        "checked_count": 1204202,
+        "description": "模擬家戶缺少有效縣市或鄉鎮市區代碼（NULL 或代碼 99），將於區域單元彙整時列為缺值",
+        "entity": "simulated_households",
+        "failed_count": 0,
+        "failure_rate": 0.0,
+        "passed": true,
+        "rule_id": "missing_area_unit_code",
+        "severity": "WARNING"
+      },
+      {
+        "affected_column": "addr_village_cd",
+        "checked_count": 1204202,
+        "description": "模擬家戶缺少有效村里代碼（NULL 或代碼 99）；MVP 預設以鄉鎮市區為主要區域單元",
+        "entity": "simulated_households",
+        "failed_count": 0,
+        "failure_rate": 0.0,
+        "passed": true,
+        "rule_id": "missing_village_code",
+        "severity": "WARNING"
+      },
+      {
+        "affected_column": "floor_group_cd,purpose_group_cd,materials_group_cd,b_area,b_age",
+        "checked_count": 1204202,
+        "description": "模擬家戶之戶籍所在建物屬性含合法缺值或未知代碼（樓層 99），計算摘要時不混入有效母數",
+        "entity": "simulated_households",
+        "failed_count": 163690,
+        "failure_rate": 0.135932,
+        "passed": false,
+        "rule_id": "missing_building_attributes",
+        "severity": "WARNING"
+      },
+      {
+        "affected_column": "is_in_active_fault,is_in_lique_faction,is_in_dip_slope",
+        "checked_count": 1204202,
+        "description": "模擬家戶之營運風險暴露標記含合法缺值或未知代碼（2／4），計算比率時不混入有效母數",
+        "entity": "simulated_households",
+        "failed_count": 9104,
+        "failure_rate": 0.00756,
+        "passed": false,
+        "rule_id": "missing_hazard_flags",
+        "severity": "WARNING"
+      },
+      {
+        "affected_column": "gender_cd,birthday_date,birth_place_cd,education_cd,marriage_cd,living_type_cd,disability_lv,move_cnt,movein_date,first_child_birthday,first_own_house_year,child_cnt,is_living_same_county,having_house_type_cd",
+        "checked_count": 2337328,
+        "description": "模擬人口屬性含合法缺值或未知代碼（出生地 99、教育程度 6、持屋型態 99）",
+        "entity": "simulated_persons",
+        "failed_count": 1739298,
+        "failure_rate": 0.744139,
+        "passed": false,
+        "rule_id": "missing_person_attributes",
+        "severity": "WARNING"
+      }
+    ],
+    "run_id": "827ef3477632411baff85bcd1067a8a5",
+    "status": "passed",
+    "total_rules": 21,
+    "warning_rules_total": 6,
+    "warning_rules_triggered": 4
+  },
+  "quality_failure_run": {
+    "bronze_outcome": "registered",
+    "data_version": "2023H1_ERROR_VERIFY",
+    "duration_seconds": 0.625,
+    "error_message": "品質閘門未通過（結構性 ERROR：person_sn_unique(1)），阻止發布 Gold。",
+    "finished_at": "2026-12-29T11:10:06.314217+00:00",
+    "gold_outcome": null,
+    "outcome": "quality_failed",
+    "prefect_flow_run_id": "bc4c2c48-2a3b-43a0-b4c6-ba05a3002dca",
+    "published_release_id": "rel_2023H1_6c10405a449c_31e6b1f4",
+    "reference_date": "2023-06-30",
+    "release_id": null,
+    "run_id": "ebd6984a4f30476bb36be148bb45d86b",
+    "silver_outcome": "granularity_failed",
+    "snapshot_id": "2023H1_ERROR_VERIFY_87ef158699f6",
+    "source_filename": "MOI_PEOPLE_HOUSE_DTL_SIMULATION_SYNTHETIC_ERROR_TEST.csv",
+    "source_sha256": "87ef158699f612d7241dc7112fa7c45c7c8cc00b07ce77baa113f03ec7e09bdf",
+    "started_at": "2026-12-29T11:10:05.687783+00:00",
+    "status": "failed",
+    "steps": [
+      {
+        "attempts": 1,
+        "duration_seconds": 0.156,
+        "error_message": null,
+        "name": "bronze_ingest",
+        "prefect_task_run_id": "ac7ad19f-9bbd-43e3-8e26-75dd72c97efd",
+        "status": "completed"
+      },
+      {
+        "attempts": 1,
+        "duration_seconds": 0.219,
+        "error_message": "共有 1 個重複的 person_sn，違反模擬人口唯一粒度契約。",
+        "name": "silver_build",
+        "prefect_task_run_id": "b4edbc98-58f3-4e6c-86dc-ae7c24a602ac",
+        "status": "failed"
+      },
+      {
+        "attempts": 1,
+        "duration_seconds": 0.234,
+        "error_message": "品質閘門未通過（結構性 ERROR：person_sn_unique(1)），阻止發布 Gold。",
+        "name": "quality_gate",
+        "prefect_task_run_id": "309306e8-ec3f-44db-ac7b-668c3904a75c",
+        "status": "failed"
+      }
+    ]
+  },
+  "quality_failure_verification": {
+    "error_rules_failed": 1,
+    "failed_error_rule_ids": [
+      "person_sn_unique"
+    ],
+    "gold_content_identical": true,
+    "injected_error_scenario": "以獨立生成之合成 fixture 注入重複 person_sn（結構性 ERROR），完全不讀取或抽樣官方資料列",
+    "protected_release_id": "rel_2023H1_6c10405a449c_31e6b1f4",
+    "published_release_after": "rel_2023H1_6c10405a449c_31e6b1f4",
+    "published_release_preserved": true,
+    "run_count_after": 3
+  },
+  "reconciliation": {
+    "gold_mart_row_counts": {
+      "mart_county_household_profile": 154,
+      "mart_data_quality_summary": 21,
+      "mart_township_household_profile": 2576,
+      "mart_township_operational_risk_exposure": 368,
+      "mart_township_service_demand_proxy": 368
+    },
+    "gold_township_matches_area_units": true,
+    "snapshot_evidence_note": "本對帳數字為此快照版本實測結果，僅作該版本證據留存，未硬編碼為所有未來版本之通用規則。",
+    "source_equals_persons": true,
+    "source_row_count": 2337328,
+    "unique_household_count": 1204202,
+    "unique_person_count": 2337328,
+    "valid_area_unit_count": 368,
+    "valid_county_count": 22
+  },
+  "reference_date": "2023-06-30",
+  "source_attribution": "資料來源：內政部社會經濟資料服務平台（已加工聚合；模擬資料不代表真實母體或實際商業結果）",
+  "storage": {
+    "bronze_csv_bytes": 364604418,
+    "duckdb_bytes": 9973760,
+    "gold_file_bytes": {
+      "mart_county_household_profile.parquet": 4650,
+      "mart_data_quality_summary.parquet": 5829,
+      "mart_township_household_profile.parquet": 31121,
+      "mart_township_operational_risk_exposure.parquet": 20437,
+      "mart_township_service_demand_proxy.parquet": 90305
+    },
+    "gold_to_source_ratio": 0.000418,
+    "gold_total_bytes": 152342,
+    "quality_file_bytes": {
+      "quality_quarantine_records.parquet": 135006,
+      "quality_rule_results.parquet": 8096
+    },
+    "quality_total_bytes": 143102,
+    "silver_file_bytes": {
+      "area_units.parquet": 1868,
+      "simulated_households.parquet": 11624619,
+      "simulated_persons.parquet": 29084643
+    },
+    "silver_to_source_ratio": 0.1117,
+    "silver_total_bytes": 40711130,
+    "source_csv_bytes": 364604418
+  },
+  "success_run": {
+    "bronze_outcome": "registered",
+    "data_version": "2023H1",
+    "duration_seconds": 25.703,
+    "error_message": null,
+    "finished_at": "2026-12-29T11:10:03.617299+00:00",
+    "gold_outcome": "built",
+    "outcome": "published",
+    "prefect_flow_run_id": "39cce844-eac1-406f-9139-76af9f9c752e",
+    "published_release_id": "rel_2023H1_6c10405a449c_31e6b1f4",
+    "reference_date": "2023-06-30",
+    "release_id": "rel_2023H1_6c10405a449c_31e6b1f4",
+    "run_id": "118a2a9fc16a496f9fb86757ec9780ea",
+    "silver_outcome": "built",
+    "snapshot_id": "2023H1_6c10405a449c",
+    "source_filename": "moi_people_house_dtl_simulation.csv",
+    "source_sha256": "6c10405a449c10b12c536a114d78d42063014529c231156b05d0a25445d027a7",
+    "started_at": "2026-12-29T11:09:37.925739+00:00",
+    "status": "succeeded",
+    "steps": [
+      {
+        "attempts": 1,
+        "duration_seconds": 1.156,
+        "error_message": null,
+        "name": "bronze_ingest",
+        "prefect_task_run_id": "0a7b62a1-4f6a-4c7e-ab18-c32c54cde1da",
+        "status": "completed"
+      },
+      {
+        "attempts": 1,
+        "duration_seconds": 7.688,
+        "error_message": null,
+        "name": "silver_build",
+        "prefect_task_run_id": "79ba6f22-9c19-4681-ad1d-11a5d80a1e06",
+        "status": "completed"
+      },
+      {
+        "attempts": 1,
+        "duration_seconds": 8.547,
+        "error_message": null,
+        "name": "quality_gate",
+        "prefect_task_run_id": "696b7e91-d441-43c7-b440-a494525fbc52",
+        "status": "completed"
+      },
+      {
+        "attempts": 1,
+        "duration_seconds": 7.797,
+        "error_message": null,
+        "name": "gold_build",
+        "prefect_task_run_id": "f12bafa3-e6b4-4171-bc77-485f72c41bca",
+        "status": "completed"
+      },
+      {
+        "attempts": 1,
+        "duration_seconds": 0.14,
+        "error_message": null,
+        "name": "commercial_lineage_audit",
+        "prefect_task_run_id": "26dbf5b3-e5f0-458c-ab23-a3fbf5b84140",
+        "status": "completed"
+      },
+      {
+        "attempts": 1,
+        "duration_seconds": 0.156,
+        "error_message": null,
+        "name": "register_candidate",
+        "prefect_task_run_id": "43a9211f-8f80-4671-8101-fcefcdc28592",
+        "status": "completed"
+      },
+      {
+        "attempts": 1,
+        "duration_seconds": 0.188,
+        "error_message": null,
+        "name": "promote_release",
+        "prefect_task_run_id": "8c1c55ef-71ab-4dd5-8c14-67281794e795",
+        "status": "completed"
+      }
+    ]
+  }
+}
