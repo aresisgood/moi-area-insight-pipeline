@@ -5,21 +5,46 @@
 
 `disability_lv` 為 CSV 實際欄名；報告文件使用 `new_disability_category`，
 兩者為已知的文件與實檔欄名差異，管線只採用 `disability_lv`
-（詳見 docs/spec.md「Implementation Decisions」）。
-
-本模組僅描述欄位名稱與型態，供 fixture 產生器沿用；不做解析或驗證，
-資料契約與驗證邏輯屬於後續票（來源契約與 Bronze 登錄）。
+（詳見 docs/adr/0006-canonical-column-name-disability-lv.md）。
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Literal
+
+SourceDType = Literal["int", "str", "date", "numeric"]
 
 
 @dataclass(frozen=True)
 class SourceColumn:
     name: str
-    dtype: str  # "int" | "str" | "date" | "numeric"
+    dtype: SourceDType
+
+
+@dataclass(frozen=True)
+class SourceDocDiscrepancy:
+    """官方文件與實檔之間的已知差異及可稽核決策。"""
+
+    doc_column: str
+    csv_column: str
+    resolution: str
+    rationale: str
+    reference: str
+
+
+KNOWN_SOURCE_DOC_DISCREPANCIES: tuple[SourceDocDiscrepancy, ...] = (
+    SourceDocDiscrepancy(
+        doc_column="new_disability_category",
+        csv_column="disability_lv",
+        resolution="adopt_csv_column_only",
+        rationale=(
+            "官方 CSV 實際標頭為 disability_lv，成果報告 V1.0 表 11 記為 "
+            "new_disability_category；管線僅採用 disability_lv，不維持兩套欄名。"
+        ),
+        reference="docs/adr/0006-canonical-column-name-disability-lv.md",
+    ),
+)
 
 
 # 欄位順序即官方 CSV 實際欄序。

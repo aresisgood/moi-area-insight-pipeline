@@ -11,6 +11,9 @@ source_filename_prefix: MOI_PEOPLE_HOUSE_DTL_SIMULATION
 # 本次匯入標示的資料版本（例如 2023H1）。相同資料版本但不同雜湊視為候選新版本。
 data_version: "CHANGE_ME"
 
+# 資料基準日（嚴格 ISO 格式 YYYY-MM-DD，例如官方 112 年模擬資料為 2023-06-30）。
+reference_date: "2023-06-30"
+
 # Bronze / Silver / Gold 本機輸出目錄，皆已列入 .gitignore。
 bronze_dir: data/bronze
 silver_dir: data/silver
