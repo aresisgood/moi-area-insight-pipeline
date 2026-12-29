@@ -21,7 +21,7 @@ jobs:
       - name: Lint (ruff)
         run: uv run ruff check .
 
-      - name: Unit tests
+      - name: Unit, pipeline, and Dashboard tests
         run: uv run pytest -q
 
       - name: Prepare synthetic Silver and Quality fixture for dbt
@@ -44,6 +44,19 @@ jobs:
           uv run python -m moi_pipeline.pipeline verify-ci-e2e \
             --work-dir "$RUNNER_TEMP/moi-pipeline-e2e" \
             --households 20
+
+  docker-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build clean Docker image
+        run: docker build -t moi-area-insight-pipeline:smoke .
+
+      - name: Run mini E2E pipeline and Dashboard health check in clean container
+        run: |
+          docker run --rm -e PREFECT_HOME=/tmp/moi-prefect-home moi-area-insight-pipeline:smoke \
+            python -m moi_pipeline.docker_smoke --households 15 --port 8501
 
   sensitive-file-scan:
     runs-on: ubuntu-latest

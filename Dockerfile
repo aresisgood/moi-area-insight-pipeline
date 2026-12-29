@@ -19,4 +19,6 @@ RUN uv sync --frozen --extra dev --no-install-project
 COPY . .
 RUN uv sync --frozen --extra dev
 
+EXPOSE 8501
+
 CMD ["pytest", "-q"]
