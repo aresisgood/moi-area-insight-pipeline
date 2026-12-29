@@ -9,6 +9,8 @@ dependencies = [
     "duckdb>=1.0.0,<2.0.0",
     "dbt-duckdb>=1.8.0,<2.0.0",
     "prefect>=2.20.0,<3.0.0",
+    # anyio 4.14.0 新增 anyio.abc.TaskGroup.create_task 抽象方法，與 prefect 2.20.x 的 GatherTaskGroup 不相容
+    "anyio>=4.0.0,<4.14.0",
     "pandas>=2.2.0,<3.0.0",
     "pyarrow>=17.0.0,<18.0.0",
     "pydantic>=2.8.0,<3.0.0",
@@ -25,6 +27,7 @@ dev = [
 
 [project.scripts]
 moi-generate-fixtures = "moi_pipeline.fixtures:main"
+moi-run-pipeline = "moi_pipeline.pipeline:main"
 
 [build-system]
 requires = ["hatchling"]

@@ -25,3 +25,7 @@ include_village: false
 
 # DuckDB 資料庫檔案位置。
 duckdb_path: data/warehouse.duckdb
+
+# Prefect 暫時性失敗重試設定（確定性契約／品質 ERROR 不重試）。
+task_retries: 2
+task_retry_delay_seconds: 1.0

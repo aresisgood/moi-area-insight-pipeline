@@ -37,6 +37,14 @@ jobs:
       - name: dbt docs generate (verify lineage and catalog)
         run: uv run dbt docs generate --project-dir dbt --profiles-dir dbt
 
+      - name: Pipeline E2E verification (success, idempotent rerun, quality error protection)
+        run: |
+          mkdir -p "$RUNNER_TEMP/moi-prefect-home"
+          PREFECT_HOME="$RUNNER_TEMP/moi-prefect-home" \
+          uv run python -m moi_pipeline.pipeline verify-ci-e2e \
+            --work-dir "$RUNNER_TEMP/moi-pipeline-e2e" \
+            --households 20
+
   sensitive-file-scan:
     runs-on: ubuntu-latest
     steps:
