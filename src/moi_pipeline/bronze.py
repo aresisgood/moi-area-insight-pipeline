@@ -525,14 +525,22 @@ def list_snapshots(config: BronzeConfig) -> list[BronzeSnapshot]:
     return [_row_to_snapshot(row) for row in rows]
 
 
+def fetch_snapshot(
+    con: duckdb.DuckDBPyConnection, snapshot_id: str
+) -> BronzeSnapshot | None:
+    """在既有 DuckDB 連線上依 snapshot_id 查詢單一 Bronze 快照。"""
+    _ensure_metadata_tables(con)
+    row = con.execute(
+        f"SELECT {_SNAPSHOT_SELECT_COLS} FROM bronze.snapshots WHERE snapshot_id = ?",
+        [snapshot_id],
+    ).fetchone()
+    return None if row is None else _row_to_snapshot(row)
+
+
 def get_snapshot(snapshot_id: str, config: BronzeConfig) -> BronzeSnapshot | None:
     """依 snapshot_id 查詢單一 Bronze 快照。"""
     with _connect(config.duckdb_path) as con:
-        row = con.execute(
-            f"SELECT {_SNAPSHOT_SELECT_COLS} FROM bronze.snapshots WHERE snapshot_id = ?",
-            [snapshot_id],
-        ).fetchone()
-    return None if row is None else _row_to_snapshot(row)
+        return fetch_snapshot(con, snapshot_id)
 
 
 def list_ingestion_runs(config: BronzeConfig) -> list[IngestionRun]:

@@ -84,6 +84,59 @@ SOURCE_COLUMN_NAMES: tuple[str, ...] = tuple(c.name for c in SOURCE_COLUMNS)
 
 assert len(SOURCE_COLUMNS) == 29, "官方來源固定為 29 欄"
 
+# 欄位粒度歸屬（依官方成果報告 V1.0 第三節步驟 1 與 docs/adr/0005）：
+# - 識別鍵（2 欄）：person_sn（模擬人口主鍵）、household_sn（模擬家戶主鍵／外鍵）
+# - 模擬人口屬性（14 欄）：僅歸屬模擬人口
+# - 模擬家戶屬性（5 欄）＋ 戶籍所在建物屬性（8 欄）＝ 13 欄：僅歸屬模擬家戶
+PERSON_ATTRIBUTE_COLUMNS: tuple[str, ...] = (
+    "gender_cd",
+    "birthday_date",
+    "birth_place_cd",
+    "education_cd",
+    "marriage_cd",
+    "living_type_cd",
+    "disability_lv",
+    "move_cnt",
+    "movein_date",
+    "first_child_birthday",
+    "first_own_house_year",
+    "child_cnt",
+    "is_living_same_county",
+    "having_house_type_cd",
+)
+
+HOUSEHOLD_ADDRESS_AND_PROFILE_COLUMNS: tuple[str, ...] = (
+    "coun_cd",
+    "addr_city_cd",
+    "addr_village_cd",
+    "household_type_cd",
+    "low_type_cd",
+)
+
+HOUSEHOLD_BUILDING_ATTRIBUTE_COLUMNS: tuple[str, ...] = (
+    "floor_group_cd",
+    "purpose_group_cd",
+    "materials_group_cd",
+    "b_area",
+    "b_age",
+    "is_in_active_fault",
+    "is_in_lique_faction",
+    "is_in_dip_slope",
+)
+
+HOUSEHOLD_LEVEL_COLUMNS: tuple[str, ...] = (
+    *HOUSEHOLD_ADDRESS_AND_PROFILE_COLUMNS,
+    *HOUSEHOLD_BUILDING_ATTRIBUTE_COLUMNS,
+)
+
+# 官方代碼表中的「未知／NULL」保留代碼。
+UNKNOWN_AREA_CODE = "99"
+
+assert set(PERSON_ATTRIBUTE_COLUMNS).isdisjoint(HOUSEHOLD_LEVEL_COLUMNS)
+assert (
+    {"person_sn", "household_sn"} | set(PERSON_ATTRIBUTE_COLUMNS) | set(HOUSEHOLD_LEVEL_COLUMNS)
+) == set(SOURCE_COLUMN_NAMES), "29 欄必須完整且互斥地分配至鍵值、模擬人口或模擬家戶"
+
 # 官方檔名慣例：MOI_PEOPLE_HOUSE_DTL_SIMULATION[_<資料版本>].csv
 SOURCE_FILENAME_PREFIX = "MOI_PEOPLE_HOUSE_DTL_SIMULATION"
 

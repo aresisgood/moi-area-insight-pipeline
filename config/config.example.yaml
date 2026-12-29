@@ -19,5 +19,8 @@ bronze_dir: data/bronze
 silver_dir: data/silver
 gold_dir: data/gold
 
+# 村里粒度為本機選配，預設關閉且不屬於公開輸出。
+include_village: false
+
 # DuckDB 資料庫檔案位置。
 duckdb_path: data/warehouse.duckdb
