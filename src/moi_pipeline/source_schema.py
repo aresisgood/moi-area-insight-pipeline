@@ -105,12 +105,20 @@ PERSON_ATTRIBUTE_COLUMNS: tuple[str, ...] = (
     "having_house_type_cd",
 )
 
-HOUSEHOLD_ADDRESS_AND_PROFILE_COLUMNS: tuple[str, ...] = (
+HOUSEHOLD_ADDRESS_COLUMNS: tuple[str, ...] = (
     "coun_cd",
     "addr_city_cd",
     "addr_village_cd",
+)
+
+HOUSEHOLD_PROFILE_COLUMNS: tuple[str, ...] = (
     "household_type_cd",
     "low_type_cd",
+)
+
+HOUSEHOLD_ADDRESS_AND_PROFILE_COLUMNS: tuple[str, ...] = (
+    *HOUSEHOLD_ADDRESS_COLUMNS,
+    *HOUSEHOLD_PROFILE_COLUMNS,
 )
 
 HOUSEHOLD_BUILDING_ATTRIBUTE_COLUMNS: tuple[str, ...] = (
@@ -129,8 +137,14 @@ HOUSEHOLD_LEVEL_COLUMNS: tuple[str, ...] = (
     *HOUSEHOLD_BUILDING_ATTRIBUTE_COLUMNS,
 )
 
-# 官方代碼表中的「未知／NULL」保留代碼。
+# 官方代碼表中的「未知／NULL」保留代碼（抄錄自官方成果報告附錄）。
 UNKNOWN_AREA_CODE = "99"
+UNKNOWN_BIRTH_PLACE_CODE = "99"
+UNKNOWN_EDUCATION_CODE = "6"
+UNKNOWN_HAVING_HOUSE_TYPE_CODE = "99"
+UNKNOWN_FLOOR_GROUP_CODE = "99"
+UNKNOWN_HAZARD_FLAG_CODE = "2"  # is_in_active_fault / is_in_dip_slope
+UNKNOWN_LIQUE_FACTION_CODE = "4"  # is_in_lique_faction
 
 assert set(PERSON_ATTRIBUTE_COLUMNS).isdisjoint(HOUSEHOLD_LEVEL_COLUMNS)
 assert (

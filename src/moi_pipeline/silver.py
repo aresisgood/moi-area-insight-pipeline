@@ -11,8 +11,6 @@
 
 from __future__ import annotations
 
-import os
-import uuid
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -24,12 +22,17 @@ import pyarrow.parquet as pq
 import yaml
 
 from moi_pipeline import __version__ as PIPELINE_VERSION
+from moi_pipeline._duckdb_utils import (
+    column_conflict_expr,
+    materialize_typed_source,
+    sql_literal,
+    valid_area_codes_predicate,
+    write_query_to_parquet,
+)
 from moi_pipeline.bronze import BronzeSnapshot, fetch_snapshot
-from moi_pipeline.contract import query_typed_csv
 from moi_pipeline.source_schema import (
     HOUSEHOLD_LEVEL_COLUMNS,
     PERSON_ATTRIBUTE_COLUMNS,
-    UNKNOWN_AREA_CODE,
 )
 
 SilverBuildOutcome = Literal["built", "already_built", "granularity_failed"]
@@ -171,48 +174,19 @@ def _row_to_build(row: tuple[Any, ...]) -> SilverBuild:
     )
 
 
-def _sql_literal(value: str) -> str:
-    return "'" + value.replace("'", "''") + "'"
-
-
-def _valid_area_codes_predicate(*columns: str) -> str:
-    unknown_literal = _sql_literal(UNKNOWN_AREA_CODE)
-    return " AND ".join(
-        f'"{col}" IS NOT NULL AND "{col}" <> {unknown_literal}' for col in columns
-    )
-
-
 def _lineage_select_sql(snapshot: BronzeSnapshot) -> str:
     return (
-        f"{_sql_literal(snapshot.snapshot_id)} AS snapshot_id, "
-        f"{_sql_literal(snapshot.data_version)} AS data_version, "
-        f"DATE {_sql_literal(snapshot.reference_date.isoformat())} AS reference_date"
+        f"{sql_literal(snapshot.snapshot_id)} AS snapshot_id, "
+        f"{sql_literal(snapshot.data_version)} AS data_version, "
+        f"DATE {sql_literal(snapshot.reference_date.isoformat())} AS reference_date"
     )
 
 
-def _write_query_to_parquet(
-    con: duckdb.DuckDBPyConnection, query_sql: str, dest_path: Path
-) -> int:
-    """以暫存檔與原子替換輸出 Parquet，並回傳寫入列數。"""
-    dest_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = dest_path.with_name(f".{dest_path.stem}.{uuid.uuid4().hex}.tmp.parquet")
-    try:
-        con.execute(
-            f"COPY ({query_sql}) TO {_sql_literal(tmp_path.as_posix())} "
-            f"(FORMAT PARQUET, COMPRESSION ZSTD)"
-        )
-        row_count = pq.read_metadata(tmp_path).num_rows
-        os.replace(tmp_path, dest_path)
-    except Exception:
-        if tmp_path.exists():
-            tmp_path.unlink()
-        raise
-    return int(row_count)
-
-
-def _fetch_silver_build(
+def fetch_silver_build(
     con: duckdb.DuckDBPyConnection, snapshot_id: str
 ) -> SilverBuild | None:
+    """在既有 DuckDB 連線上依 snapshot_id 查詢單一 Silver 建置紀錄。"""
+    _ensure_metadata_tables(con)
     row = con.execute(
         f"SELECT {_BUILD_SELECT_COLS} FROM silver.builds WHERE snapshot_id = ?",
         [snapshot_id],
@@ -231,17 +205,6 @@ def _has_expected_outputs(build: SilverBuild, *, include_village: bool) -> bool:
     if include_village:
         return build.village_units_path is not None and build.village_units_path.is_file()
     return True
-
-
-def _materialize_typed_source(
-    con: duckdb.DuckDBPyConnection, snapshot: BronzeSnapshot
-) -> None:
-    typed_rel = query_typed_csv(con, snapshot.bronze_path)
-    con.register("_bronze_typed_view", typed_rel)
-    con.execute(
-        "CREATE OR REPLACE TEMP TABLE _silver_typed_source AS SELECT * FROM _bronze_typed_view"
-    )
-    con.unregister("_bronze_typed_view")
 
 
 def _validate_granularity_contract(
@@ -303,11 +266,7 @@ def _validate_granularity_contract(
         )
 
     conflict_exprs = [
-        (
-            f'(COUNT(DISTINCT "{col}") '
-            f'+ CASE WHEN COUNT(*) FILTER (WHERE "{col}" IS NULL) > 0 THEN 1 ELSE 0 END) > 1 '
-            f"AS conflict_{idx}"
-        )
+        f"{column_conflict_expr(col)} AS conflict_{idx}"
         for idx, col in enumerate(HOUSEHOLD_LEVEL_COLUMNS)
     ]
     count_exprs = [
@@ -341,7 +300,7 @@ def _validate_granularity_contract(
                 )
             )
 
-    valid_township_pred = _valid_area_codes_predicate("addr_city_cd", "coun_cd")
+    valid_township_pred = valid_area_codes_predicate("addr_city_cd", "coun_cd")
     area_conflict_row = con.execute(
         f"""
         SELECT COUNT(*) FROM (
@@ -369,7 +328,7 @@ def _validate_granularity_contract(
         )
 
     if include_village:
-        valid_village_pred = _valid_area_codes_predicate(
+        valid_village_pred = valid_area_codes_predicate(
             "addr_village_cd", "addr_city_cd", "coun_cd"
         )
         village_conflict_row = con.execute(
@@ -431,13 +390,13 @@ def _export_silver_parquets(
     area_units_sql = (
         f"SELECT DISTINCT {lineage_sql}, addr_city_cd, coun_cd "
         f"FROM _silver_typed_source "
-        f"WHERE {_valid_area_codes_predicate('addr_city_cd', 'coun_cd')} "
+        f"WHERE {valid_area_codes_predicate('addr_city_cd', 'coun_cd')} "
         f"ORDER BY addr_city_cd ASC"
     )
 
-    person_count = _write_query_to_parquet(con, persons_sql, persons_path)
-    household_count = _write_query_to_parquet(con, households_sql, households_path)
-    area_unit_count = _write_query_to_parquet(con, area_units_sql, area_units_path)
+    person_count = write_query_to_parquet(con, persons_sql, persons_path)
+    household_count = write_query_to_parquet(con, households_sql, households_path)
+    area_unit_count = write_query_to_parquet(con, area_units_sql, area_units_path)
 
     village_units_path: Path | None = None
     village_unit_count: int | None = None
@@ -445,11 +404,11 @@ def _export_silver_parquets(
         village_units_sql = (
             f"SELECT DISTINCT {lineage_sql}, addr_village_cd, addr_city_cd, coun_cd "
             f"FROM _silver_typed_source "
-            f"WHERE {_valid_area_codes_predicate('addr_village_cd', 'addr_city_cd', 'coun_cd')} "
+            f"WHERE {valid_area_codes_predicate('addr_village_cd', 'addr_city_cd', 'coun_cd')} "
             f"ORDER BY addr_village_cd ASC"
         )
         village_units_path = candidate_village_path
-        village_unit_count = _write_query_to_parquet(
+        village_unit_count = write_query_to_parquet(
             con, village_units_sql, village_units_path
         )
     elif candidate_village_path.exists():
@@ -526,7 +485,7 @@ def build_silver_models(
             raise KeyError(f"Unknown bronze snapshot_id: {snapshot_id}")
 
         if not force:
-            existing = _fetch_silver_build(con, snapshot.snapshot_id)
+            existing = fetch_silver_build(con, snapshot.snapshot_id)
             if existing is not None and _has_expected_outputs(
                 existing, include_village=config.include_village
             ):
@@ -537,7 +496,7 @@ def build_silver_models(
                     violations=(),
                 )
 
-        _materialize_typed_source(con, snapshot)
+        materialize_typed_source(con, snapshot, "_silver_typed_source")
         violations = _validate_granularity_contract(con, include_village=config.include_village)
         if violations:
             return SilverBuildResult(
@@ -561,7 +520,7 @@ def build_silver_models(
 def get_silver_build(snapshot_id: str, config: SilverConfig) -> SilverBuild | None:
     """依 snapshot_id 查詢單一 Silver 建置紀錄。"""
     with _connect(config.duckdb_path) as con:
-        return _fetch_silver_build(con, snapshot_id)
+        return fetch_silver_build(con, snapshot_id)
 
 
 def list_silver_builds(config: SilverConfig) -> list[SilverBuild]:

@@ -2,6 +2,7 @@
 /data/raw/
 /data/bronze/
 /data/silver/
+/data/quality/
 /data/gold/
 *.duckdb
 *.duckdb.*

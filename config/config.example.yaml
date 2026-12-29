@@ -14,9 +14,10 @@ data_version: "CHANGE_ME"
 # 資料基準日（嚴格 ISO 格式 YYYY-MM-DD，例如官方 112 年模擬資料為 2023-06-30）。
 reference_date: "2023-06-30"
 
-# Bronze / Silver / Gold 本機輸出目錄，皆已列入 .gitignore。
+# Bronze / Silver / Quality / Gold 本機輸出目錄，皆已列入 .gitignore。
 bronze_dir: data/bronze
 silver_dir: data/silver
+quality_dir: data/quality
 gold_dir: data/gold
 
 # 村里粒度為本機選配，預設關閉且不屬於公開輸出。
