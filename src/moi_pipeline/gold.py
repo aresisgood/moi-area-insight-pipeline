@@ -44,6 +44,9 @@ DEFAULT_DBT_PROJECT_DIR = Path(__file__).resolve().parents[2] / "dbt"
 MANIFEST_FILENAME = "manifest.json"
 TOWNSHIP_HOUSEHOLD_PROFILE_MART = "mart_township_household_profile"
 COUNTY_HOUSEHOLD_PROFILE_MART = "mart_county_household_profile"
+TOWNSHIP_SERVICE_DEMAND_PROXY_MART = "mart_township_service_demand_proxy"
+TOWNSHIP_OPERATIONAL_RISK_EXPOSURE_MART = "mart_township_operational_risk_exposure"
+DATA_QUALITY_SUMMARY_MART = "mart_data_quality_summary"
 
 
 @dataclass(frozen=True)
@@ -121,6 +124,7 @@ class PreparedDbtFixture:
     snapshot_id: str
     duckdb_path: Path
     silver_snapshot_dir: Path
+    quality_snapshot_dir: Path
 
 
 _BUILD_SELECT_COLS = """
@@ -297,6 +301,14 @@ def build_gold_marts(snapshot_id: str, config: GoldConfig) -> GoldBuildResult:
         raise FileNotFoundError(
             f"快照 '{snapshot_id}' 的 Silver Parquet 檔案遺失，請重新建置 Silver 模型。"
         )
+    if (
+        not quality_report.rule_results_path.is_file()
+        or quality_report.quarantine_records_path is None
+        or not quality_report.quarantine_records_path.is_file()
+    ):
+        raise FileNotFoundError(
+            f"快照 '{snapshot_id}' 的品質閘門 Parquet 檔案遺失，請重新執行 evaluate_quality_gate。"
+        )
 
     snapshot_gold_dir = config.gold_dir / "snapshots" / snapshot.snapshot_id
     run_tmp_dir = snapshot_gold_dir / f".dbt_run_{uuid.uuid4().hex}"
@@ -310,6 +322,9 @@ def build_gold_marts(snapshot_id: str, config: GoldConfig) -> GoldBuildResult:
         {
             "MOI_DUCKDB_PATH": config.duckdb_path.resolve().as_posix(),
             "MOI_SILVER_SNAPSHOT_DIR": silver_build.households_path.parent.resolve().as_posix(),
+            "MOI_QUALITY_SNAPSHOT_DIR": (
+                quality_report.rule_results_path.parent.resolve().as_posix()
+            ),
             "MOI_DBT_SCHEMA": config.gold_schema,
             "DBT_PROFILES_DIR": config.resolved_profiles_dir.resolve().as_posix(),
             "DBT_SEND_ANONYMOUS_USAGE_STATS": "false",
@@ -692,10 +707,12 @@ def prepare_dbt_fixture(
         raise RuntimeError("CI fixture 品質閘門未通過，無法進行 dbt build。")
 
     silver_snapshot_dir = silver_res.build.households_path.parent
+    quality_snapshot_dir = quality_res.rule_results_path.parent
     prepared = PreparedDbtFixture(
         snapshot_id=snapshot_id,
         duckdb_path=duckdb_path,
         silver_snapshot_dir=silver_snapshot_dir,
+        quality_snapshot_dir=quality_snapshot_dir,
     )
 
     if env_file is not None:
@@ -705,6 +722,9 @@ def prepare_dbt_fixture(
             f.write(f"MOI_DUCKDB_PATH={prepared.duckdb_path.resolve().as_posix()}\n")
             f.write(
                 f"MOI_SILVER_SNAPSHOT_DIR={prepared.silver_snapshot_dir.resolve().as_posix()}\n"
+            )
+            f.write(
+                f"MOI_QUALITY_SNAPSHOT_DIR={prepared.quality_snapshot_dir.resolve().as_posix()}\n"
             )
 
     return prepared
@@ -735,6 +755,7 @@ def main(argv: list[str] | None = None) -> None:
         )
         print(f"MOI_DUCKDB_PATH={prepared.duckdb_path.resolve().as_posix()}")
         print(f"MOI_SILVER_SNAPSHOT_DIR={prepared.silver_snapshot_dir.resolve().as_posix()}")
+        print(f"MOI_QUALITY_SNAPSHOT_DIR={prepared.quality_snapshot_dir.resolve().as_posix()}")
 
 
 if __name__ == "__main__":

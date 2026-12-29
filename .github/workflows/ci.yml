@@ -24,7 +24,7 @@ jobs:
       - name: Unit tests
         run: uv run pytest -q
 
-      - name: Prepare synthetic Silver fixture for dbt
+      - name: Prepare synthetic Silver and Quality fixture for dbt
         run: |
           uv run python -m moi_pipeline.gold prepare-ci-fixture \
             --work-dir "$RUNNER_TEMP/moi-dbt-ci" \

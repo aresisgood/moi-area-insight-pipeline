@@ -80,6 +80,26 @@ models:
         description: "家戶型態代碼是否落於有效代碼集合 1 至 7（排除 NULL 與未知值）。"
         data_tests:
           - not_null
+      - name: is_valid_purpose_group
+        description: "戶籍所在建物主要用途代碼是否落於有效代碼集合 A、F、G、L、Q（排除 NULL 與未知值）。"
+        data_tests:
+          - not_null
+      - name: is_valid_materials_group
+        description: "戶籍所在建物主要建材代碼是否落於有效代碼集合 A、B、C、D（排除 NULL 與未知值）。"
+        data_tests:
+          - not_null
+      - name: is_valid_active_fault
+        description: "活動斷層帶標記是否落於有效代碼 0 或 1（排除 NULL 與未知代碼 2）。"
+        data_tests:
+          - not_null
+      - name: is_valid_liquefaction
+        description: "土壤液化潛勢區標記是否落於有效代碼 0 至 3（排除 NULL 與未知代碼 4）。"
+        data_tests:
+          - not_null
+      - name: is_valid_dip_slope
+        description: "順逆向坡標記是否落於有效代碼 0 或 1（排除 NULL 與未知代碼 2）。"
+        data_tests:
+          - not_null
 
   - name: stg_silver_persons
     description: >-
@@ -137,3 +157,141 @@ models:
         description: "是否居住於同縣市標記。"
       - name: having_house_type_cd
         description: "持屋型態代碼。"
+
+  - name: stg_quality_rule_results
+    description: "品質閘門規則結果摘要之 staging 檢視，顯式投影各規則之嚴重度、檢核母數、失敗筆數與已知限制說明。"
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns:
+              - snapshot_id
+              - run_id
+              - rule_id
+    columns:
+      - name: run_id
+        description: "品質閘門執行識別碼。"
+        data_tests:
+          - not_null
+      - name: snapshot_id
+        description: "來源 Bronze 快照識別碼。"
+        data_tests:
+          - not_null
+      - name: data_version
+        description: "資料版本識別字串。"
+        data_tests:
+          - not_null
+      - name: reference_date
+        description: "資料基準日。"
+        data_tests:
+          - not_null
+      - name: evaluated_at
+        description: "品質閘門評估時間（UTC）。"
+        data_tests:
+          - not_null
+      - name: rule_id
+        description: "品質規則唯一代碼。"
+        data_tests:
+          - not_null
+      - name: severity
+        description: "規則嚴重度（ERROR / QUARANTINE / WARNING）。"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["ERROR", "QUARANTINE", "WARNING"]
+      - name: entity
+        description: "檢核對象實體名稱。"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - "simulated_persons"
+                  - "simulated_households"
+                  - "area_units"
+                  - "area_villages"
+                  - "source_schema"
+      - name: affected_column
+        description: "受影響欄位名稱。"
+        data_tests:
+          - not_null
+      - name: checked_count
+        description: "納入檢核之有效筆數。"
+        data_tests:
+          - not_null
+      - name: failed_count
+        description: "未通過或觸發規則之筆數。"
+        data_tests:
+          - not_null
+      - name: failure_rate
+        description: "品質引擎產出之原始失敗比率。"
+        data_tests:
+          - not_null
+      - name: passed
+        description: "該規則是否無失敗筆數。"
+        data_tests:
+          - not_null
+      - name: description
+        description: "規則說明與已知限制摘要。"
+        data_tests:
+          - not_null
+
+  - name: stg_quality_quarantine_records
+    description: >-
+      品質閘門欄位級 QUARANTINE 隔離紀錄之 staging 檢視（docs/adr/0004）。
+      僅保留欄位級隔離鍵與原因，不含敏感身分欄位，供下游商業 mart 調整特定欄位有效母數而不刪除整列。
+    columns:
+      - name: run_id
+        description: "品質閘門執行識別碼。"
+        data_tests:
+          - not_null
+      - name: snapshot_id
+        description: "來源 Bronze 快照識別碼。"
+        data_tests:
+          - not_null
+      - name: data_version
+        description: "資料版本識別字串。"
+        data_tests:
+          - not_null
+      - name: reference_date
+        description: "資料基準日。"
+        data_tests:
+          - not_null
+      - name: rule_id
+        description: "觸發隔離之品質規則代碼。"
+        data_tests:
+          - not_null
+      - name: severity
+        description: "規則嚴重度（固定為 QUARANTINE）。"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["QUARANTINE"]
+      - name: entity
+        description: "受影響實體名稱（simulated_persons 或 simulated_households）。"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["simulated_persons", "simulated_households"]
+      - name: entity_key_column
+        description: "受影響實體主鍵欄名。"
+        data_tests:
+          - not_null
+      - name: entity_key
+        description: "受影響實體主鍵值。"
+        data_tests:
+          - not_null
+      - name: affected_column
+        description: "受隔離之欄位名稱。"
+        data_tests:
+          - not_null
+      - name: raw_value
+        description: "保留自來源之原始異常值。"
+        data_tests:
+          - not_null
+      - name: reason
+        description: "隔離原因說明。"
+        data_tests:
+          - not_null

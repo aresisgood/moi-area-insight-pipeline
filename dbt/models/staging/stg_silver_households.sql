@@ -22,12 +22,16 @@ SELECT
         AND addr_city_cd IS NOT NULL
         AND addr_city_cd <> '{{ var("unknown_area_code") }}'
     ) AS is_valid_area_unit,
-    (
-        household_type_cd IS NOT NULL
-        AND household_type_cd IN (
-            {% for code in var('valid_household_type_codes') %}
-            '{{ code }}'{% if not loop.last %}, {% endif %}
-            {% endfor %}
-        )
-    ) AS is_valid_household_type
+    {{ is_valid_code('household_type_cd', var('valid_household_type_codes')) }}
+        AS is_valid_household_type,
+    {{ is_valid_code('purpose_group_cd', var('valid_purpose_group_codes')) }}
+        AS is_valid_purpose_group,
+    {{ is_valid_code('materials_group_cd', var('valid_materials_group_codes')) }}
+        AS is_valid_materials_group,
+    {{ is_valid_code('is_in_active_fault', var('valid_hazard_flag_codes')) }}
+        AS is_valid_active_fault,
+    {{ is_valid_code('is_in_lique_faction', var('valid_liquefaction_codes')) }}
+        AS is_valid_liquefaction,
+    {{ is_valid_code('is_in_dip_slope', var('valid_hazard_flag_codes')) }}
+        AS is_valid_dip_slope
 FROM {{ source('silver', 'simulated_households') }}

@@ -4,8 +4,13 @@
 -- depends_on: {{ ref('stg_silver_households') }}
 -- depends_on: {{ ref('stg_silver_persons') }}
 -- depends_on: {{ ref('stg_silver_area_units') }}
+-- depends_on: {{ ref('stg_quality_rule_results') }}
+-- depends_on: {{ ref('stg_quality_quarantine_records') }}
 -- depends_on: {{ ref('mart_township_household_profile') }}
 -- depends_on: {{ ref('mart_county_household_profile') }}
+-- depends_on: {{ ref('mart_township_service_demand_proxy') }}
+-- depends_on: {{ ref('mart_township_operational_risk_exposure') }}
+-- depends_on: {{ ref('mart_data_quality_summary') }}
 
 SELECT
     table_schema,

@@ -17,8 +17,12 @@ flags:
   send_anonymous_usage_stats: false
 
 vars:
-  # 官方代碼表定義之有效家戶型態代碼（與 src/moi_pipeline/source_schema.py 保持一致）
+  # 官方代碼表定義之有效代碼集合（與 src/moi_pipeline/source_schema.py 保持一致）
   valid_household_type_codes: ["1", "2", "3", "4", "5", "6", "7"]
+  valid_purpose_group_codes: ["A", "F", "G", "L", "Q"]
+  valid_materials_group_codes: ["A", "B", "C", "D"]
+  valid_hazard_flag_codes: ["0", "1"]
+  valid_liquefaction_codes: ["0", "1", "2", "3"]
   # 官方代碼表定義之未知／NULL 區域代碼
   unknown_area_code: "99"
 

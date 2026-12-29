@@ -127,3 +127,419 @@ models:
           - not_null
       - name: household_type_ratio
         description: "縣市家戶型態比率（由縣市分子除以縣市有效母數重算，非鄉鎮比率平均）；有效母數為 0 時為 NULL。"
+
+  - name: mart_township_service_demand_proxy
+    description: >-
+      鄉鎮市區服務需求代理指標商業 Gold mart：依有效區域單元（addr_city_cd）彙整家庭型態、
+      年齡區間與住宅概況（戶籍所在建物之屋齡、面積、用途與建材摘要）。明確定位為區域背景
+      之代理量測，不是消費需求或銷售預測，亦不產生任何綜合選址分數；受 QUARANTINE 隔離的
+      異常欄位（birthday_date、b_age、b_area）僅退出對應指標的有效母數而不刪除整列
+      （docs/adr/0004），且排除敏感身分屬性（docs/adr/0005）。
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns:
+              - snapshot_id
+              - addr_city_cd
+    columns:
+      - name: snapshot_id
+        description: "來源 Bronze 快照唯一識別碼。"
+        data_tests:
+          - not_null
+      - name: data_version
+        description: "資料版本識別字串（例如 2023H1）。"
+        data_tests:
+          - not_null
+      - name: reference_date
+        description: "資料基準日（嚴格 ISO 日期，作為足歲年齡計算基準）。"
+        data_tests:
+          - not_null
+      - name: coun_cd
+        description: "上層有效縣市代碼（保留前導零），供縣市篩選。"
+        data_tests:
+          - not_null
+      - name: addr_city_cd
+        description: "主要區域單元鄉鎮市區代碼（保留前導零），關聯至 stg_silver_area_units。"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_silver_area_units')
+                field: addr_city_cd
+      - name: total_household_count
+        description: "該鄉鎮市區來源模擬家戶總數。"
+        data_tests:
+          - not_null
+      - name: total_person_count
+        description: "該鄉鎮市區來源模擬人口總數。"
+        data_tests:
+          - not_null
+      - name: valid_household_type_count
+        description: "家庭型態比率有效母數：具備有效家戶型態代碼（1 至 7）之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: missing_household_type_count
+        description: "家庭型態缺值數：家戶型態代碼為 NULL 或非有效代碼之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: single_person_household_count
+        description: "單人戶比率分子：household_type_cd = '1' 之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: single_person_household_ratio
+        description: "單人戶代理比率（single_person_household_count / valid_household_type_count）；有效母數為 0 時為 NULL。"
+      - name: couple_household_count
+        description: "夫婦戶比率分子：household_type_cd = '2' 之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: couple_household_ratio
+        description: "夫婦戶代理比率（couple_household_count / valid_household_type_count）；有效母數為 0 時為 NULL。"
+      - name: nuclear_and_parent_household_count
+        description: "單親與核心戶比率分子：household_type_cd 為 '3'（單親戶）或 '4'（核心戶）之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: nuclear_and_parent_household_ratio
+        description: "單親與核心戶代理比率（nuclear_and_parent_household_count / valid_household_type_count）；有效母數為 0 時為 NULL。"
+      - name: multigenerational_household_count
+        description: "祖孫與三代戶比率分子：household_type_cd 為 '5'（祖孫戶）或 '6'（三代戶）之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: multigenerational_household_ratio
+        description: "祖孫與三代戶代理比率（multigenerational_household_count / valid_household_type_count）；有效母數為 0 時為 NULL。"
+      - name: other_household_type_count
+        description: "其他家戶型態比率分子：household_type_cd = '7' 之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: other_household_type_ratio
+        description: "其他家戶型態代理比率（other_household_type_count / valid_household_type_count）；有效母數為 0 時為 NULL。"
+      - name: valid_age_person_count
+        description: "年齡區間比率有效母數：具備有效出生日期（非 NULL、不晚於資料基準日且未遭 birthday_date QUARANTINE 隔離）之模擬人口數。"
+        data_tests:
+          - not_null
+      - name: missing_age_person_count
+        description: "年齡缺值／隔離數：出生日期為 NULL 或遭 birthday_date QUARANTINE 隔離之模擬人口數。"
+        data_tests:
+          - not_null
+      - name: age_0_14_person_count
+        description: "0 至 14 歲比率分子：資料基準日足歲介於 0 至 14 歲之模擬人口數。"
+        data_tests:
+          - not_null
+      - name: age_0_14_person_ratio
+        description: "0 至 14 歲模擬人口比率（age_0_14_person_count / valid_age_person_count）；有效母數為 0 時為 NULL。"
+      - name: age_15_24_person_count
+        description: "15 至 24 歲比率分子：資料基準日足歲介於 15 至 24 歲之模擬人口數。"
+        data_tests:
+          - not_null
+      - name: age_15_24_person_ratio
+        description: "15 至 24 歲模擬人口比率（age_15_24_person_count / valid_age_person_count）；有效母數為 0 時為 NULL。"
+      - name: age_25_44_person_count
+        description: "25 至 44 歲比率分子：資料基準日足歲介於 25 至 44 歲之模擬人口數。"
+        data_tests:
+          - not_null
+      - name: age_25_44_person_ratio
+        description: "25 至 44 歲模擬人口比率（age_25_44_person_count / valid_age_person_count）；有效母數為 0 時為 NULL。"
+      - name: age_45_64_person_count
+        description: "45 至 64 歲比率分子：資料基準日足歲介於 45 至 64 歲之模擬人口數。"
+        data_tests:
+          - not_null
+      - name: age_45_64_person_ratio
+        description: "45 至 64 歲模擬人口比率（age_45_64_person_count / valid_age_person_count）；有效母數為 0 時為 NULL。"
+      - name: age_65_plus_person_count
+        description: "65 歲以上比率分子：資料基準日足歲達 65 歲以上之模擬人口數。"
+        data_tests:
+          - not_null
+      - name: age_65_plus_person_ratio
+        description: "65 歲以上模擬人口比率（age_65_plus_person_count / valid_age_person_count）；有效母數為 0 時為 NULL。"
+      - name: valid_building_age_household_count
+        description: "屋齡摘要有效母數：戶籍所在建物屋齡非 NULL、非負且未遭 b_age QUARANTINE 隔離之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: missing_building_age_household_count
+        description: "屋齡缺值／隔離數：戶籍所在建物屋齡為 NULL 或遭 b_age QUARANTINE 隔離之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: avg_building_age_years
+        description: "有效戶籍所在建物平均屋齡（年）；有效母數為 0 時為 NULL。"
+      - name: median_building_age_years
+        description: "有效戶籍所在建物屋齡中位數（年）；有效母數為 0 時為 NULL。"
+      - name: building_age_30_plus_household_count
+        description: "屋齡 30 年以上比率分子：有效屋齡達 30 年以上之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: building_age_30_plus_ratio
+        description: "屋齡 30 年以上模擬家戶比率（building_age_30_plus_household_count / valid_building_age_household_count）；有效母數為 0 時為 NULL。"
+      - name: valid_building_area_household_count
+        description: "面積摘要有效母數：戶籍所在建物面積非 NULL、非負且未遭 b_area QUARANTINE 隔離之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: missing_building_area_household_count
+        description: "面積缺值／隔離數：戶籍所在建物面積為 NULL 或遭 b_area QUARANTINE 隔離之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: avg_building_area
+        description: "有效戶籍所在建物平均面積（沿用來源 b_area 原始單位，不做單位換算假設）；有效母數為 0 時為 NULL。"
+      - name: median_building_area
+        description: "有效戶籍所在建物面積中位數（沿用來源 b_area 原始單位）；有效母數為 0 時為 NULL。"
+      - name: valid_purpose_household_count
+        description: "用途摘要有效母數：戶籍所在建物主要用途代碼落於有效集合（A、F、G、L、Q）之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: missing_purpose_household_count
+        description: "用途缺值數：主要用途代碼為 NULL 或非有效代碼之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: residential_purpose_household_count
+        description: "住家用比率分子：purpose_group_cd = 'A' 之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: residential_purpose_ratio
+        description: "住家用模擬家戶比率（residential_purpose_household_count / valid_purpose_household_count）；有效母數為 0 時為 NULL。"
+      - name: mixed_commercial_purpose_household_count
+        description: "住商用比率分子：purpose_group_cd = 'F' 之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: mixed_commercial_purpose_ratio
+        description: "住商用模擬家戶比率（mixed_commercial_purpose_household_count / valid_purpose_household_count）；有效母數為 0 時為 NULL。"
+      - name: dominant_purpose_group_cd
+        description: "該鄉鎮市區戶數最多之有效用途代碼（平手時依代碼字母序決定）；有效母數為 0 時為 NULL。"
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["A", "F", "G", "L", "Q"]
+      - name: dominant_purpose_household_count
+        description: "主要用途代碼對應比率分子（有效母數為 0 時為 0）。"
+        data_tests:
+          - not_null
+      - name: dominant_purpose_ratio
+        description: "主要用途代碼佔有效用途家戶之比率；有效母數為 0 時為 NULL。"
+      - name: valid_materials_household_count
+        description: "建材摘要有效母數：戶籍所在建物主要建材代碼落於有效集合（A、B、C、D）之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: missing_materials_household_count
+        description: "建材缺值數：主要建材代碼為 NULL 或非有效代碼之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: concrete_steel_materials_household_count
+        description: "鋼骨／鋼筋混凝土造比率分子：materials_group_cd = 'A' 之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: concrete_steel_materials_ratio
+        description: "鋼骨／鋼筋混凝土造模擬家戶比率（concrete_steel_materials_household_count / valid_materials_household_count）；有效母數為 0 時為 NULL。"
+      - name: brick_materials_household_count
+        description: "磚造比率分子：materials_group_cd = 'B' 之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: brick_materials_ratio
+        description: "磚造模擬家戶比率（brick_materials_household_count / valid_materials_household_count）；有效母數為 0 時為 NULL。"
+      - name: dominant_materials_group_cd
+        description: "該鄉鎮市區戶數最多之有效建材代碼（平手時依代碼字母序決定）；有效母數為 0 時為 NULL。"
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["A", "B", "C", "D"]
+      - name: dominant_materials_household_count
+        description: "主要建材代碼對應比率分子（有效母數為 0 時為 0）。"
+        data_tests:
+          - not_null
+      - name: dominant_materials_ratio
+        description: "主要建材代碼佔有效建材家戶之比率；有效母數為 0 時為 NULL。"
+
+  - name: mart_township_operational_risk_exposure
+    description: >-
+      鄉鎮市區營運風險暴露商業 Gold mart：依有效區域單元（addr_city_cd）彙整模擬家戶之
+      戶籍所在建物落入活動斷層帶、土壤液化潛勢區（含低／中／高潛勢分級）與順逆向坡標記的
+      聚合比率。每個比率皆同時提供分子、有效母數、缺值數、總家戶數與資料版本；NULL 與官方
+      未知代碼（2／4）不進入有效母數。僅呈現環境標記之聚合暴露情形，不表示災害發生機率或
+      預期損失，不產生任何綜合選址分數，且排除敏感身分屬性（docs/adr/0005）。
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns:
+              - snapshot_id
+              - addr_city_cd
+    columns:
+      - name: snapshot_id
+        description: "來源 Bronze 快照唯一識別碼。"
+        data_tests:
+          - not_null
+      - name: data_version
+        description: "資料版本識別字串（例如 2023H1）。"
+        data_tests:
+          - not_null
+      - name: reference_date
+        description: "資料基準日（嚴格 ISO 日期）。"
+        data_tests:
+          - not_null
+      - name: coun_cd
+        description: "上層有效縣市代碼（保留前導零），供縣市篩選與彙整。"
+        data_tests:
+          - not_null
+      - name: addr_city_cd
+        description: "主要區域單元鄉鎮市區代碼（保留前導零），關聯至 stg_silver_area_units。"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_silver_area_units')
+                field: addr_city_cd
+      - name: total_household_count
+        description: "該鄉鎮市區來源模擬家戶總數。"
+        data_tests:
+          - not_null
+      - name: active_fault_exposed_household_count
+        description: "活動斷層帶暴露比率分子：is_in_active_fault = '1' 之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: active_fault_valid_household_count
+        description: "活動斷層帶比率有效母數：is_in_active_fault 為 '0' 或 '1' 之模擬家戶數，不含 NULL 與未知代碼 2。"
+        data_tests:
+          - not_null
+      - name: active_fault_missing_household_count
+        description: "活動斷層帶缺值數：is_in_active_fault 為 NULL、代碼 2 或非有效代碼之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: active_fault_exposure_ratio
+        description: "活動斷層帶標記暴露比率（active_fault_exposed_household_count / active_fault_valid_household_count）；有效母數為 0 時為 NULL。"
+      - name: liquefaction_exposed_household_count
+        description: "土壤液化潛勢區暴露比率分子：is_in_lique_faction 為低（1）、中（2）或高（3）潛勢之模擬家戶總數。"
+        data_tests:
+          - not_null
+      - name: liquefaction_low_household_count
+        description: "土壤液化低潛勢分子：is_in_lique_faction = '1' 之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: liquefaction_medium_household_count
+        description: "土壤液化中潛勢分子：is_in_lique_faction = '2' 之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: liquefaction_high_household_count
+        description: "土壤液化高潛勢分子：is_in_lique_faction = '3' 之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: liquefaction_valid_household_count
+        description: "土壤液化潛勢比率有效母數：is_in_lique_faction 為 0 至 3 之模擬家戶數，不含 NULL 與未知代碼 4。"
+        data_tests:
+          - not_null
+      - name: liquefaction_missing_household_count
+        description: "土壤液化潛勢缺值數：is_in_lique_faction 為 NULL、代碼 4 或非有效代碼之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: liquefaction_exposure_ratio
+        description: "土壤液化潛勢區（低／中／高合計）標記暴露比率；有效母數為 0 時為 NULL。"
+      - name: liquefaction_low_ratio
+        description: "土壤液化低潛勢比率（liquefaction_low_household_count / liquefaction_valid_household_count）；有效母數為 0 時為 NULL。"
+      - name: liquefaction_medium_ratio
+        description: "土壤液化中潛勢比率（liquefaction_medium_household_count / liquefaction_valid_household_count）；有效母數為 0 時為 NULL。"
+      - name: liquefaction_high_ratio
+        description: "土壤液化高潛勢比率（liquefaction_high_household_count / liquefaction_valid_household_count）；有效母數為 0 時為 NULL。"
+      - name: dip_slope_exposed_household_count
+        description: "順逆向坡暴露比率分子：is_in_dip_slope = '1' 之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: dip_slope_valid_household_count
+        description: "順逆向坡比率有效母數：is_in_dip_slope 為 '0' 或 '1' 之模擬家戶數，不含 NULL 與未知代碼 2。"
+        data_tests:
+          - not_null
+      - name: dip_slope_missing_household_count
+        description: "順逆向坡缺值數：is_in_dip_slope 為 NULL、代碼 2 或非有效代碼之模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: dip_slope_exposure_ratio
+        description: "順逆向坡標記暴露比率（dip_slope_exposed_household_count / dip_slope_valid_household_count）；有效母數為 0 時為 NULL。"
+
+  - name: mart_data_quality_summary
+    description: >-
+      資料品質摘要 Gold mart：呈現指定資料版本最新一次品質閘門執行的各規則檢查筆數
+      （有效母數）、失敗筆數（分子）、缺值／未納入檢查數、失敗比率、嚴重度（ERROR／
+      QUARANTINE／WARNING）、欄位級隔離筆數與已知限制（含 ADR-0006 文件與實檔欄名差異）。
+      有效母數為 0 時失敗比率為 NULL，避免將未檢核狀態誤解為零失敗率。
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns:
+              - snapshot_id
+              - run_id
+              - rule_id
+    columns:
+      - name: snapshot_id
+        description: "來源 Bronze 快照唯一識別碼。"
+        data_tests:
+          - not_null
+      - name: run_id
+        description: "品質閘門執行唯一識別碼。"
+        data_tests:
+          - not_null
+      - name: data_version
+        description: "資料版本識別字串（例如 2023H1）。"
+        data_tests:
+          - not_null
+      - name: reference_date
+        description: "資料基準日（嚴格 ISO 日期）。"
+        data_tests:
+          - not_null
+      - name: evaluated_at
+        description: "品質閘門評估時間（UTC）。"
+        data_tests:
+          - not_null
+      - name: rule_id
+        description: "品質規則唯一代碼。"
+        data_tests:
+          - not_null
+      - name: severity
+        description: "規則嚴重度（ERROR 阻止發布、QUARANTINE 欄位級隔離、WARNING 揭露限制）。"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["ERROR", "QUARANTINE", "WARNING"]
+      - name: entity
+        description: "檢核對象實體名稱。"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - "simulated_persons"
+                  - "simulated_households"
+                  - "area_units"
+                  - "area_villages"
+                  - "source_schema"
+      - name: affected_column
+        description: "受影響欄位名稱或逗號分隔欄位清單。"
+        data_tests:
+          - not_null
+      - name: failed_count
+        description: "比率分子：該規則失敗或觸發筆數。"
+        data_tests:
+          - not_null
+      - name: checked_count
+        description: "比率有效母數：實際納入該規則檢核之有效筆數（排除缺值與不適用條件）。"
+        data_tests:
+          - not_null
+      - name: missing_count
+        description: "缺值／未納入檢查數：檢核對象因 NULL 或不適用條件未進入規則有效母數之筆數。"
+        data_tests:
+          - not_null
+      - name: scope_total_count
+        description: "該規則檢核對象總筆數（等於 checked_count + missing_count）。"
+        data_tests:
+          - not_null
+      - name: failure_ratio
+        description: "規則失敗／觸發比率（failed_count / checked_count）；有效母數為 0 時為 NULL。"
+      - name: passed
+        description: "該規則失敗筆數是否為 0。"
+        data_tests:
+          - not_null
+      - name: quarantine_record_count
+        description: "該規則實際寫入欄位級隔離紀錄檔之筆數（QUARANTINE 規則與 failed_count 對帳，其餘為 0）。"
+        data_tests:
+          - not_null
+      - name: is_known_limitation
+        description: "是否屬本版本需揭露之已知資料限制或隔離異常（WARNING／QUARANTINE 且 failed_count > 0）。"
+        data_tests:
+          - not_null
+      - name: description
+        description: "規則說明與已知資料限制摘要。"
+        data_tests:
+          - not_null
