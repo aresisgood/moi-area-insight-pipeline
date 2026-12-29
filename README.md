@@ -234,6 +234,20 @@ flowchart LR
 - **CI 管線（[.github/workflows/ci.yml](.github/workflows/ci.yml)）**：每次 push／PR 自動執行三項工作——`static-checks-and-tests`（`ruff`、108 項 `pytest`、`dbt build`、`dbt docs generate`、`verify-ci-e2e`）、`docker-smoke-test`（乾淨映像檔建置 + `docker_smoke` 健康檢查）、`sensitive-file-scan`（禁止受限副檔名與 >5 MB 檔案）。
 - **唯讀 Dashboard 實測**：以完整已發布的 `2023H1` `data/warehouse.duckdb` 載入並無錯渲染全部 5 個分頁（22 縣市、368 鄉鎮市區、21 條品質規則），並驗證啟動與渲染前後 DuckDB 檔案 SHA-256 完全未更動。
 
+> 以下截圖皆擷取自本機唯讀 Streamlit Dashboard 查詢 `gold_published`（`2023H1`）之**已加工聚合畫面**，不包含任何個別模擬人口或模擬家戶明細列；資料來源為內政部社會經濟資料服務平台，模擬資料不代表真實母體或實際商業結果。
+
+#### Dashboard 總覽與縣市家戶輪廓（版本、品質狀態、使用限制與 22 縣市分布）
+
+![唯讀 Dashboard 總覽與縣市家戶輪廓](docs/assets/dashboard_overview.png)
+
+#### 營運風險暴露明細（單一透明指標排序、並列分子／有效母數／缺值數與聚合匯出）
+
+![鄉鎮市區營運風險暴露明細](docs/assets/dashboard_operational_risk.png)
+
+#### 資料品質摘要與限制（21 條自動品質規則與有效母數／隔離紀錄）
+
+![資料品質摘要與限制](docs/assets/dashboard_quality_summary.png)
+
 ---
 
 ## 9. 完整快照效能與對帳結果（資料版本：`2023H1`）
