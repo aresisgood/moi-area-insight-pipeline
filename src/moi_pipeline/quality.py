@@ -1015,9 +1015,11 @@ def evaluate_quality_gate(snapshot_id: str, config: QualityConfig) -> QualityGat
         return result
 
 
-def _fetch_latest_quality_report(
+def fetch_latest_quality_report(
     con: duckdb.DuckDBPyConnection, snapshot_id: str
 ) -> QualityGateResult | None:
+    """在既有 DuckDB 連線上查詢指定快照最新一次的品質閘門執行報告。"""
+    _ensure_metadata_tables(con)
     row = con.execute(
         f"""
         SELECT {_RUN_SELECT_COLS}
@@ -1036,7 +1038,7 @@ def get_latest_quality_report(
 ) -> QualityGateResult | None:
     """查詢指定快照最新一次的品質閘門執行報告。"""
     with _connect(config.duckdb_path) as con:
-        return _fetch_latest_quality_report(con, snapshot_id)
+        return fetch_latest_quality_report(con, snapshot_id)
 
 
 def list_quality_runs(config: QualityConfig) -> list[QualityGateResult]:
@@ -1051,7 +1053,7 @@ def list_quality_runs(config: QualityConfig) -> list[QualityGateResult]:
 def _require_latest_report(
     con: duckdb.DuckDBPyConnection, snapshot_id: str
 ) -> QualityGateResult:
-    report = _fetch_latest_quality_report(con, snapshot_id)
+    report = fetch_latest_quality_report(con, snapshot_id)
     if report is None:
         raise KeyError(f"Unknown quality report for snapshot_id: {snapshot_id}")
     return report

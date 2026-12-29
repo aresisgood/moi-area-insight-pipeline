@@ -1,0 +1,129 @@
+version: 2
+
+models:
+  - name: mart_township_household_profile
+    description: >-
+      鄉鎮市區家戶輪廓商業 Gold mart：依有效區域單元（addr_city_cd）與家戶型態代碼
+      （household_type_cd，1 至 7）呈現模擬家戶分布。每個比率同時提供分子、有效母數、
+      缺值數、區域家戶總數與資料版本；NULL 與未知值不進入有效母數，且排除敏感身分屬性
+      （docs/adr/0005）。僅反映模擬資料之區域背景，不代表真實臺灣市場。
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns:
+              - snapshot_id
+              - addr_city_cd
+              - household_type_cd
+    columns:
+      - name: snapshot_id
+        description: "來源 Bronze 快照唯一識別碼。"
+        data_tests:
+          - not_null
+      - name: data_version
+        description: "資料版本識別字串（例如 2023H1）。"
+        data_tests:
+          - not_null
+      - name: reference_date
+        description: "資料基準日（嚴格 ISO 日期）。"
+        data_tests:
+          - not_null
+      - name: coun_cd
+        description: "上層有效縣市代碼（保留前導零），供縣市總覽彙整與篩選。"
+        data_tests:
+          - not_null
+      - name: addr_city_cd
+        description: "主要區域單元鄉鎮市區代碼（保留前導零），關聯至 stg_silver_area_units。"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_silver_area_units')
+                field: addr_city_cd
+      - name: household_type_cd
+        description: "有效家戶型態代碼（1 至 7）。"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["1", "2", "3", "4", "5", "6", "7"]
+      - name: household_count
+        description: "比率分子：該鄉鎮市區屬於此家戶型態代碼的模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: valid_household_count
+        description: "比率有效母數：該鄉鎮市區具備有效家戶型態代碼（1 至 7）的模擬家戶數，不含 NULL 與未知值。"
+        data_tests:
+          - not_null
+      - name: missing_household_count
+        description: "缺值數：該鄉鎮市區家戶型態代碼為 NULL 或非有效代碼的模擬家戶數。"
+        data_tests:
+          - not_null
+      - name: total_household_count
+        description: "該鄉鎮市區來源模擬家戶總數（等於 valid_household_count + missing_household_count）。"
+        data_tests:
+          - not_null
+      - name: household_type_ratio
+        description: "家戶型態比率（household_count / valid_household_count）；有效母數為 0 時為 NULL。"
+
+  - name: mart_county_household_profile
+    description: >-
+      縣市總覽家戶輪廓商業 Gold mart：由 mart_township_household_profile 依有效縣市代碼
+      （coun_cd）彙整分子、有效母數、缺值數與總家戶數後重算比率，確保縣市總覽與下轄鄉鎮市區
+      明細完全對帳，且不含敏感身分屬性。僅供總覽比較，不代表真實臺灣市場。
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns:
+              - snapshot_id
+              - coun_cd
+              - household_type_cd
+    columns:
+      - name: snapshot_id
+        description: "來源 Bronze 快照唯一識別碼。"
+        data_tests:
+          - not_null
+      - name: data_version
+        description: "資料版本識別字串。"
+        data_tests:
+          - not_null
+      - name: reference_date
+        description: "資料基準日。"
+        data_tests:
+          - not_null
+      - name: coun_cd
+        description: "有效縣市代碼（保留前導零），關聯至 stg_silver_area_units。"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_silver_area_units')
+                field: coun_cd
+      - name: township_count
+        description: "該縣市納入彙整的有效鄉鎮市區數。"
+        data_tests:
+          - not_null
+      - name: household_type_cd
+        description: "有效家戶型態代碼（1 至 7）。"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["1", "2", "3", "4", "5", "6", "7"]
+      - name: household_count
+        description: "比率分子：該縣市下轄有效鄉鎮市區屬於此家戶型態代碼的模擬家戶總數。"
+        data_tests:
+          - not_null
+      - name: valid_household_count
+        description: "比率有效母數：該縣市具備有效家戶型態代碼（1 至 7）的模擬家戶總數。"
+        data_tests:
+          - not_null
+      - name: missing_household_count
+        description: "缺值數：該縣市家戶型態代碼為 NULL 或未知值的模擬家戶總數。"
+        data_tests:
+          - not_null
+      - name: total_household_count
+        description: "該縣市有效區域單元模擬家戶總數（等於 valid_household_count + missing_household_count）。"
+        data_tests:
+          - not_null
+      - name: household_type_ratio
+        description: "縣市家戶型態比率（由縣市分子除以縣市有效母數重算，非鄉鎮比率平均）；有效母數為 0 時為 NULL。"

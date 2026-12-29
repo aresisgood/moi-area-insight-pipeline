@@ -1,0 +1,30 @@
+name: "moi_area_insight"
+version: "0.1.0"
+config-version: 2
+
+profile: "moi_area_insight"
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+  - "logs"
+
+flags:
+  send_anonymous_usage_stats: false
+
+vars:
+  # 官方代碼表定義之有效家戶型態代碼（與 src/moi_pipeline/source_schema.py 保持一致）
+  valid_household_type_codes: ["1", "2", "3", "4", "5", "6", "7"]
+  # 官方代碼表定義之未知／NULL 區域代碼
+  unknown_area_code: "99"
+
+models:
+  moi_area_insight:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

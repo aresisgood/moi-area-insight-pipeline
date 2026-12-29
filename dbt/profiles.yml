@@ -1,0 +1,8 @@
+moi_area_insight:
+  target: "{{ env_var('DBT_TARGET', 'dev') }}"
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('MOI_DUCKDB_PATH', '../data/warehouse.duckdb') }}"
+      schema: "{{ env_var('MOI_DBT_SCHEMA', 'gold') }}"
+      threads: 1

@@ -24,6 +24,19 @@ jobs:
       - name: Unit tests
         run: uv run pytest -q
 
+      - name: Prepare synthetic Silver fixture for dbt
+        run: |
+          uv run python -m moi_pipeline.gold prepare-ci-fixture \
+            --work-dir "$RUNNER_TEMP/moi-dbt-ci" \
+            --households 30 \
+            --env-file "$GITHUB_ENV"
+
+      - name: dbt build (Gold models and tests)
+        run: uv run dbt build --project-dir dbt --profiles-dir dbt
+
+      - name: dbt docs generate (verify lineage and catalog)
+        run: uv run dbt docs generate --project-dir dbt --profiles-dir dbt
+
   sensitive-file-scan:
     runs-on: ubuntu-latest
     steps:

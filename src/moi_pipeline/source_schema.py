@@ -146,6 +146,23 @@ UNKNOWN_FLOOR_GROUP_CODE = "99"
 UNKNOWN_HAZARD_FLAG_CODE = "2"  # is_in_active_fault / is_in_dip_slope
 UNKNOWN_LIQUE_FACTION_CODE = "4"  # is_in_lique_faction
 
+# 敏感身分屬性（原住民身分、身心障礙、低收入身分）：
+# 依 docs/adr/0005 不得進入商業 mart 的 schema 與 dbt lineage。
+SENSITIVE_IDENTITY_COLUMNS: tuple[str, ...] = (
+    "disability_lv",
+    "low_type_cd",
+)
+SENSITIVE_IDENTITY_DOC_ALIASES: tuple[str, ...] = tuple(
+    d.doc_column for d in KNOWN_SOURCE_DOC_DISCREPANCIES
+)
+SENSITIVE_IDENTITY_NAME_PATTERNS: tuple[str, ...] = (
+    "disability",
+    "low_type",
+    "low_income",
+    "indigenous",
+    "aboriginal",
+)
+
 assert set(PERSON_ATTRIBUTE_COLUMNS).isdisjoint(HOUSEHOLD_LEVEL_COLUMNS)
 assert (
     {"person_sn", "household_sn"} | set(PERSON_ATTRIBUTE_COLUMNS) | set(HOUSEHOLD_LEVEL_COLUMNS)

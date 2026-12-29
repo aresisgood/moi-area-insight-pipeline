@@ -19,6 +19,7 @@ data/gold/
 target/
 dbt_packages/
 logs/
+.user.yml
 .env
 .env.*
 !.env.example

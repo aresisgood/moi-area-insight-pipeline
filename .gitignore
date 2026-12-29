@@ -40,6 +40,7 @@ htmlcov/
 target/
 dbt_packages/
 logs/
+.user.yml
 
 # Editors and operating systems
 .idea/

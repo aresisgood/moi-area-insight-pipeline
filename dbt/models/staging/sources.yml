@@ -1,0 +1,101 @@
+version: 2
+
+sources:
+  - name: silver
+    description: >-
+      已通過來源契約、粒度契約與三級品質閘門的 Silver 層 Parquet 模型來源。
+      商業管線僅宣告並取用非敏感身分欄位，敏感身分屬性（原住民身分、身心障礙、低收入身分）
+      依據 docs/adr/0005 不進入商業 mart 的 schema 與 lineage。
+    config:
+      meta:
+        external_location: "read_parquet('{{ env_var('MOI_SILVER_SNAPSHOT_DIR', '../data/silver/snapshots/latest') }}/{name}.parquet')"
+    tables:
+      - name: area_units
+        description: "Silver 層區域單元模型：主粒度為有效鄉鎮市區代碼（addr_city_cd），附縣市代碼（coun_cd）供總覽，排除 NULL 與未知代碼 99。"
+        columns:
+          - name: snapshot_id
+            description: "Bronze 快照唯一識別碼。"
+          - name: data_version
+            description: "資料版本識別字串（例如 2023H1）。"
+          - name: reference_date
+            description: "資料基準日（嚴格 ISO 日期）。"
+          - name: addr_city_cd
+            description: "有效鄉鎮市區代碼（保留前導零，排除 NULL 與 99）。"
+          - name: coun_cd
+            description: "有效縣市代碼（保留前導零，供縣市總覽彙整）。"
+
+      - name: simulated_households
+        description: "Silver 層模擬家戶模型（粒度為唯一 household_sn），附著戶籍區域與戶籍所在建物屬性；商業 staging 僅取用非敏感欄位。"
+        columns:
+          - name: snapshot_id
+            description: "Bronze 快照唯一識別碼。"
+          - name: data_version
+            description: "資料版本識別字串。"
+          - name: reference_date
+            description: "資料基準日。"
+          - name: household_sn
+            description: "模擬家戶唯一識別鍵。"
+          - name: coun_cd
+            description: "戶籍縣市代碼（可能含 NULL 或未知代碼 99）。"
+          - name: addr_city_cd
+            description: "戶籍鄉鎮市區代碼（可能含 NULL 或未知代碼 99）。"
+          - name: addr_village_cd
+            description: "戶籍村里代碼（本機選配粒度，可能含 NULL 或未知代碼 99）。"
+          - name: household_type_cd
+            description: "家戶型態代碼（有效代碼為 1 至 7；NULL 或未知值不進入有效母數）。"
+          - name: floor_group_cd
+            description: "戶籍所在建物樓層分組代碼。"
+          - name: purpose_group_cd
+            description: "戶籍所在建物主要用途分組代碼。"
+          - name: materials_group_cd
+            description: "戶籍所在建物主要建材分組代碼。"
+          - name: b_area
+            description: "戶籍所在建物面積。"
+          - name: b_age
+            description: "戶籍所在建物屋齡。"
+          - name: is_in_active_fault
+            description: "戶籍所在建物是否落入活動斷層帶標記。"
+          - name: is_in_lique_faction
+            description: "戶籍所在建物土壤液化潛勢區標記。"
+          - name: is_in_dip_slope
+            description: "戶籍所在建物是否落入順逆向坡標記。"
+
+      - name: simulated_persons
+        description: "Silver 層模擬人口模型（粒度為唯一 person_sn）；商業 staging 僅取用非敏感欄位。"
+        columns:
+          - name: snapshot_id
+            description: "Bronze 快照唯一識別碼。"
+          - name: data_version
+            description: "資料版本識別字串。"
+          - name: reference_date
+            description: "資料基準日。"
+          - name: person_sn
+            description: "模擬人口唯一識別鍵。"
+          - name: household_sn
+            description: "所屬模擬家戶識別鍵。"
+          - name: gender_cd
+            description: "性別代碼。"
+          - name: birthday_date
+            description: "出生日期。"
+          - name: birth_place_cd
+            description: "出生地代碼。"
+          - name: education_cd
+            description: "教育程度代碼。"
+          - name: marriage_cd
+            description: "婚姻狀況代碼。"
+          - name: living_type_cd
+            description: "居住型態代碼。"
+          - name: move_cnt
+            description: "遷徙次數。"
+          - name: movein_date
+            description: "遷入日期。"
+          - name: first_child_birthday
+            description: "第一個小孩出生日期。"
+          - name: first_own_house_year
+            description: "初次持有房屋年份（0 表示未持屋）。"
+          - name: child_cnt
+            description: "子女數。"
+          - name: is_living_same_county
+            description: "是否居住於同縣市標記。"
+          - name: having_house_type_cd
+            description: "持屋型態代碼。"
